@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trading Plaza</title>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap");
+
+:root {
+  --bg: #08131a;
+  --bg-soft: rgba(10, 24, 31, 0.76);
+  --panel: rgba(13, 31, 40, 0.88);
+  --panel-strong: #102632;
+  --line: rgba(137, 255, 202, 0.14);
+  --text: #f4fbf8;
+  --muted: #9eb9b0;
+  --accent: #63f5b4;
+  --accent-strong: #1fd68d;
+  --accent-warm: #ffc66d;
+  --shadow: 0 22px 60px rgba(0, 0, 0, 0.35);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: "Space Grotesk", "Segoe UI", sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(circle at top left, rgba(99, 245, 180, 0.18), transparent 28%),
+    radial-gradient(circle at top right, rgba(255, 198, 109, 0.14), transparent 24%),
+    linear-gradient(180deg, #061018 0%, #08131a 52%, #0d1d26 100%);
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 36px 36px;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85), transparent);
+  pointer-events: none;
+  z-index: -2;
+}
+
+a {
+  color: inherit;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+.shell {
+  width: min(1160px, calc(100% - 32px));
+  margin: 0 auto;
+}
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  backdrop-filter: blur(16px);
+  background: rgba(6, 16, 24, 0.78);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.nav-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 84px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-decoration: none;
+}
+
+.brand-mark {
+  width: 62px;
+  height: 62px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(99, 245, 180, 0.22), rgba(255, 198, 109, 0.12));
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 8px;
+  box-shadow: var(--shadow);
+}
+
+.brand-text strong,
+.brand-text span {
+  display: block;
+}
+
+.brand-text strong {
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.brand-text span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+nav a {
+  text-decoration: none;
+  color: var(--muted);
+  transition: color 0.2s ease;
+}
+
+nav a:hover,
+nav a:focus-visible {
+  color: var(--text);
+}
+
+.button,
+.button-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: none;
+  text-decoration: none;
+  font-weight: 700;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.button {
+  color: #062015;
+  background: linear-gradient(135deg, var(--accent), #8dfdd0);
+  box-shadow: 0 14px 36px rgba(31, 214, 141, 0.28);
+}
+
+.button-ghost {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.button:hover,
+.button-ghost:hover,
+.button:focus-visible,
+.button-ghost:focus-visible {
+  transform: translateY(-2px);
+}
+
+.auth-greeting {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.modal {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(2, 10, 15, 0.82);
+  backdrop-filter: blur(10px);
+  z-index: 120;
+}
+
+.modal.is-open {
+  display: flex;
+}
+
+.modal-box {
+  width: min(100%, 420px);
+  padding: 28px;
+  border-radius: 26px;
+  background: #0d202a;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.modal-head h3 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.close {
+  background: transparent;
+  color: var(--muted);
+  border: 0;
+  padding: 0;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.modal-copy {
+  margin: 0 0 18px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.field {
+  margin-bottom: 14px;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.field input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+  font: inherit;
+}
+
+.field input:focus {
+  outline: 2px solid rgba(99, 245, 180, 0.35);
+  outline-offset: 1px;
+}
+
+.auth-note {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+main {
+  overflow: hidden;
+}
+
+.hero {
+  padding: 72px 0 34px;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 28px;
+  align-items: stretch;
+}
+
+.hero-copy,
+.hero-panel,
+.feature-card,
+.step,
+.cta-panel,
+.trust-panel,
+.contact-panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  box-shadow: var(--shadow);
+}
+
+.hero-copy {
+  padding: 36px;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  color: var(--accent);
+  background: rgba(99, 245, 180, 0.08);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.hero h1 {
+  margin: 18px 0 16px;
+  font-size: clamp(2.8rem, 7vw, 5.4rem);
+  line-height: 0.96;
+  max-width: 10ch;
+}
+
+.hero p {
+  margin: 0;
+  max-width: 58ch;
+  color: var(--muted);
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 26px;
+}
+
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-top: 30px;
+}
+
+.stat {
+  padding: 18px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.stat strong {
+  display: block;
+  font-size: 1.35rem;
+  margin-bottom: 6px;
+  color: var(--accent-warm);
+}
+
+.stat span {
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+
+.hero-panel {
+  position: relative;
+  padding: 30px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 100%;
+}
+
+.hero-panel::after {
+  content: "";
+  position: absolute;
+  inset: auto -20% -20% auto;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 198, 109, 0.22), transparent 68%);
+  pointer-events: none;
+}
+
+.panel-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.panel-top img {
+  width: min(160px, 42%);
+  filter: drop-shadow(0 20px 34px rgba(0, 0, 0, 0.35));
+}
+
+.panel-chip {
+  padding: 10px 14px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.signal {
+  margin-top: 26px;
+  padding: 20px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(99, 245, 180, 0.08), rgba(255, 255, 255, 0.02));
+  border: 1px solid rgba(99, 245, 180, 0.14);
+}
+
+.signal h2 {
+  margin: 0 0 10px;
+  font-size: 1.1rem;
+}
+
+.signal p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+section {
+  padding: 22px 0;
+}
+
+.section-head {
+  text-align: center;
+  margin: 0 auto 26px;
+  max-width: 700px;
+}
+
+.section-head h2 {
+  margin: 0 0 10px;
+  font-size: clamp(1.9rem, 4vw, 3rem);
+}
+
+.section-head p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.feature-grid,
+.steps,
+.cta-grid {
+  display: grid;
+  gap: 18px;
+}
+
+.feature-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.feature-card {
+  padding: 24px;
+}
+
+.feature-card strong {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 1.1rem;
+}
+
+.feature-card p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.steps {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.step {
+  padding: 22px;
+  text-align: left;
+}
+
+.step-index {
+  display: inline-flex;
+  width: 42px;
+  height: 42px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(99, 245, 180, 0.12);
+  color: var(--accent);
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+.step h3 {
+  margin: 0 0 10px;
+}
+
+.step p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.cta-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.cta-panel {
+  padding: 28px;
+}
+
+.cta-panel h3,
+.trust-panel h2,
+.contact-panel h2 {
+  margin: 0 0 12px;
+}
+
+.cta-panel p,
+.trust-panel p,
+.contact-panel p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.cta-panel .button,
+.cta-panel .button-ghost {
+  margin-top: 20px;
+}
+
+.trust-panel,
+.contact-panel {
+  padding: 30px;
+}
+
+.trust-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.trust-item {
+  padding: 18px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.trust-item strong {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--accent-warm);
+}
+
+.contact-actions {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+
+footer {
+  padding: 32px 0 44px;
+}
+
+.footer-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.footer-bar p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.footer-links {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.footer-links a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.footer-links a:hover,
+.footer-links a:focus-visible {
+  color: var(--text);
+}
+
+@media (max-width: 980px) {
+  .hero-grid,
+  .feature-grid,
+  .steps,
+  .cta-grid,
+  .trust-list {
+    grid-template-columns: 1fr;
+  }
+
+  .stat-row {
+    grid-template-columns: 1fr;
+  }
+
+  .nav-bar {
+    padding: 14px 0;
+    min-height: auto;
+    flex-direction: column;
+  }
+
+  nav {
+    justify-content: center;
+  }
+
+  .nav-actions {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 640px) {
+  .shell {
+    width: min(100% - 20px, 1160px);
+  }
+
+  .hero {
+    padding-top: 40px;
+  }
+
+  .hero-copy,
+  .hero-panel,
+  .feature-card,
+  .step,
+  .cta-panel,
+  .trust-panel,
+  .contact-panel {
+    padding: 22px;
+    border-radius: 22px;
+  }
+
+  .hero h1 {
+    max-width: none;
+  }
+
+  .panel-top {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .panel-top img {
+    width: 110px;
+  }
+
+  .footer-bar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="shell nav-bar">
+    <a class="brand" href="#top">
+      <div class="brand-mark">
+        <img src="logo.png" alt="Trading Plaza logo">
+      </div>
+      <div class="brand-text">
+        <strong>Trading Plaza</strong>
+        <span>Secure marketplace and middleman hub</span>
+      </div>
+    </a>
+    <nav>
+      <a href="#top">Home</a>
+      <a href="#market">Marketplace</a>
+      <a href="#middleman">Middleman</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="nav-actions" id="authArea">
+      <button class="button-ghost" type="button" onclick="openLogin()">Login</button>
+      <button class="button" type="button" onclick="openRegister()">Register</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="shell hero-grid">
+      <div class="hero-copy">
+        <div class="eyebrow">Trusted deal flow</div>
+        <h1>Trade safely with Trading Plaza.</h1>
+        <p>A focused landing page for your community, built around secure deals, clear process, and a direct path into the Discord marketplace and middleman servers.</p>
+        <div class="hero-actions">
+          <a class="button" href="https://discord.gg/ksfE7VHa" target="_blank" rel="noopener noreferrer">Join Marketplace</a>
+          <a class="button-ghost" href="#middleman">See How Protection Works</a>
+        </div>
+        <div class="stat-row">
+          <div class="stat">
+            <strong>Safe-first</strong>
+            <span>Every deal is routed through a trust-focused flow.</span>
+          </div>
+          <div class="stat">
+            <strong>Clear entry</strong>
+            <span>Marketplace and middleman routes are separated cleanly.</span>
+          </div>
+          <div class="stat">
+            <strong>Fast action</strong>
+            <span>Visitors can move from landing to Discord in one click.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-panel">
+        <div class="panel-top">
+          <div class="panel-chip">
+            Trading Plaza gives buyers and sellers a central place to connect, then adds a middleman layer when a deal needs extra protection.
+          </div>
+          <img src="logo.png" alt="Trading Plaza emblem">
+        </div>
+        <div class="signal">
+          <h2>Built around trust</h2>
+          <p>Visitors instantly understand where to trade, where to request protection, and what the process looks like before they ever leave the page.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="shell">
+      <div class="section-head">
+        <h2>Why people choose Trading Plaza</h2>
+        <p>The site keeps the message simple: trade with confidence, use a middleman when needed, and enter the right Discord server without confusion.</p>
+      </div>
+      <div class="feature-grid">
+        <article class="feature-card">
+          <strong>Secure Trades</strong>
+          <p>Position the community around safety first, so every visitor immediately sees trust as the core value.</p>
+        </article>
+        <article class="feature-card">
+          <strong>Fast Deals</strong>
+          <p>Strong calls to action move users quickly from the landing page into the marketplace workflow.</p>
+        </article>
+        <article class="feature-card">
+          <strong>Trusted Community</strong>
+          <p>The structure highlights a dedicated middleman path instead of mixing protection details into the main trading pitch.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="market">
+    <div class="shell">
+      <div class="cta-grid">
+        <article class="cta-panel">
+          <div class="eyebrow">Marketplace</div>
+          <h3>Buy, sell, and trade through the main community.</h3>
+          <p>Send visitors straight to the active marketplace Discord where they can browse offers, find traders, and start conversations.</p>
+          <a class="button" href="https://discord.gg/ksfE7VHa" target="_blank" rel="noopener noreferrer">Enter Marketplace</a>
+        </article>
+        <article class="cta-panel" id="middleman">
+          <div class="eyebrow">Middleman</div>
+          <h3>Route higher-risk deals through the secure middleman server.</h3>
+          <p>Make it clear that protected trades belong in the dedicated middleman space, with a separate call to action for that audience.</p>
+          <a class="button" href="https://discord.gg/KY7zz8Rw" target="_blank" rel="noopener noreferrer">Join Middleman Server</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="shell">
+      <div class="section-head">
+        <h2>How it works</h2>
+        <p>The flow is straightforward, easy to scan, and better suited for new visitors who need to understand the process quickly.</p>
+      </div>
+      <div class="steps">
+        <article class="step">
+          <div class="step-index">1</div>
+          <h3>Join the marketplace</h3>
+          <p>Start inside the main community and connect with buyers or sellers.</p>
+        </article>
+        <article class="step">
+          <div class="step-index">2</div>
+          <h3>Find a trader</h3>
+          <p>Agree on deal terms before moving into the protection step.</p>
+        </article>
+        <article class="step">
+          <div class="step-index">3</div>
+          <h3>Use a middleman</h3>
+          <p>Move the exchange through the dedicated middleman service when safety is needed.</p>
+        </article>
+        <article class="step">
+          <div class="step-index">4</div>
+          <h3>Complete the trade</h3>
+          <p>Close the deal with a clearer, more trustworthy user journey.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="shell trust-panel">
+      <h2>Why trust the platform?</h2>
+      <p>The messaging reinforces transparency, community activity, and the separate middleman layer so the trust model feels intentional instead of improvised.</p>
+      <div class="trust-list">
+        <div class="trust-item">
+          <strong>Active Community</strong>
+          <span>Marketplace access is always one tap away from the homepage.</span>
+        </div>
+        <div class="trust-item">
+          <strong>Verified Flow</strong>
+          <span>The middleman path has its own dedicated section and server link.</span>
+        </div>
+        <div class="trust-item">
+          <strong>Transparent Layout</strong>
+          <span>Every major action is visible, labeled, and easy to follow.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="shell contact-panel">
+      <h2>Contact and support</h2>
+      <p>If someone needs help, the cleanest move is to send them directly into the Discord communities where support and trades actually happen.</p>
+      <div class="contact-actions">
+        <a class="button" href="https://discord.gg/ksfE7VHa" target="_blank" rel="noopener noreferrer">Open Marketplace Discord</a>
+        <a class="button-ghost" href="https://discord.gg/KY7zz8Rw" target="_blank" rel="noopener noreferrer">Open Middleman Discord</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="shell footer-bar">
+    <p>&copy; 2026 Trading Plaza</p>
+    <div class="footer-links">
+      <a href="#market">Marketplace</a>
+      <a href="#middleman">Middleman</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </div>
+</footer>
+
+<div class="modal" id="loginModal" aria-hidden="true">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <div class="modal-head">
+      <h3 id="loginTitle">Login</h3>
+      <button class="close" type="button" onclick="closeModal()" aria-label="Close login modal">X</button>
+    </div>
+    <p class="modal-copy">Sign in with the account stored on this browser to update the page header instantly.</p>
+    <div class="field">
+      <label for="loginUser">Username</label>
+      <input type="text" id="loginUser" placeholder="Enter username">
+    </div>
+    <div class="field">
+      <label for="loginPass">Password</label>
+      <input type="password" id="loginPass" placeholder="Enter password">
+    </div>
+    <button class="button" type="button" onclick="login()">Login</button>
+    <p class="auth-note">This is a simple browser-only demo using local storage, not a secure server-backed auth system.</p>
+  </div>
+</div>
+
+<div class="modal" id="registerModal" aria-hidden="true">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="registerTitle">
+    <div class="modal-head">
+      <h3 id="registerTitle">Register</h3>
+      <button class="close" type="button" onclick="closeModal()" aria-label="Close register modal">X</button>
+    </div>
+    <p class="modal-copy">Create a local demo account on this device so you can test the login flow on the page.</p>
+    <div class="field">
+      <label for="regUser">Username</label>
+      <input type="text" id="regUser" placeholder="Choose username">
+    </div>
+    <div class="field">
+      <label for="regPass">Password</label>
+      <input type="password" id="regPass" placeholder="Choose password">
+    </div>
+    <button class="button" type="button" onclick="register()">Register</button>
+    <p class="auth-note">Use this only for a front-end prototype. Real authentication should be handled on a backend.</p>
+  </div>
+</div>
+
+<script>
+function openLogin() {
+  document.getElementById("loginModal").classList.add("is-open");
+  document.getElementById("loginModal").setAttribute("aria-hidden", "false");
+}
+
+function openRegister() {
+  document.getElementById("registerModal").classList.add("is-open");
+  document.getElementById("registerModal").setAttribute("aria-hidden", "false");
+}
+
+function closeModal() {
+  document.getElementById("loginModal").classList.remove("is-open");
+  document.getElementById("registerModal").classList.remove("is-open");
+  document.getElementById("loginModal").setAttribute("aria-hidden", "true");
+  document.getElementById("registerModal").setAttribute("aria-hidden", "true");
+}
+
+function register() {
+  const user = document.getElementById("regUser").value.trim();
+  const pass = document.getElementById("regPass").value;
+
+  if (!user || !pass) {
+    alert("Fill all fields");
+    return;
+  }
+
+  if (localStorage.getItem("tradingplaza-user-" + user)) {
+    alert("User already exists");
+    return;
+  }
+
+  localStorage.setItem("tradingplaza-user-" + user, pass);
+  alert("Registered successfully!");
+  closeModal();
+}
+
+function login() {
+  const user = document.getElementById("loginUser").value.trim();
+  const pass = document.getElementById("loginPass").value;
+  const storedPass = localStorage.getItem("tradingplaza-user-" + user);
+
+  if (storedPass === pass && user) {
+    localStorage.setItem("tradingplaza-loggedInUser", user);
+    alert("Login successful!");
+    updateUI();
+    closeModal();
+  } else {
+    alert("Invalid login");
+  }
+}
+
+function updateUI() {
+  const user = localStorage.getItem("tradingplaza-loggedInUser");
+  const authArea = document.getElementById("authArea");
+
+  if (user) {
+    authArea.innerHTML = `
+      <span class="auth-greeting">Welcome, ${user}</span>
+      <button class="button-ghost" type="button" onclick="logout()">Logout</button>
+    `;
+    return;
+  }
+
+  authArea.innerHTML = `
+    <button class="button-ghost" type="button" onclick="openLogin()">Login</button>
+    <button class="button" type="button" onclick="openRegister()">Register</button>
+  `;
+}
+
+function logout() {
+  localStorage.removeItem("tradingplaza-loggedInUser");
+  updateUI();
+}
+
+window.addEventListener("click", (event) => {
+  if (event.target.id === "loginModal" || event.target.id === "registerModal") {
+    closeModal();
+  }
+});
+
+window.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    closeModal();
+  }
+});
+
+updateUI();
+</script>
+</body>
+</html>
